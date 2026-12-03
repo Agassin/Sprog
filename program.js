@@ -483,3 +483,240 @@ const COMPLEMENTARY = [
     "cardio": "50 min de marche rapide, si récupération suffisante"
   }
 ];
+
+// Programme permanent Full Body — deux séances, lundi et jeudi.
+const FULLBODY_SCHEDULE = [1,0,0,2,0,0,0];
+const FULLBODY_PROGRAM = [
+  {
+    "n": 1,
+    "name": "Full Body A — corps entier",
+    "dur": "80–100 min",
+    "ex": [
+      [
+        "Presse à cuisses",
+        3,
+        "8–12",
+        150
+      ],
+      [
+        "Développé couché barre",
+        4,
+        "6–10",
+        180
+      ],
+      [
+        "Tractions pronation (assistées si nécessaire)",
+        3,
+        "6–10",
+        180
+      ],
+      [
+        "Soulevé de terre roumain",
+        3,
+        "8–12",
+        180
+      ],
+      [
+        "Rowing poitrine en appui",
+        3,
+        "8–12",
+        150
+      ],
+      [
+        "Élévations latérales",
+        3,
+        "12–20",
+        90
+      ],
+      [
+        "Extension triceps au-dessus de la tête",
+        2,
+        "10–15",
+        90
+      ],
+      [
+        "Curl marteau",
+        2,
+        "10–15",
+        90
+      ],
+      [
+        "Mollets debout",
+        3,
+        "10–15",
+        90
+      ],
+      [
+        "Crunch à la poulie",
+        2,
+        "12–15",
+        75
+      ]
+    ]
+  },
+  {
+    "n": 2,
+    "name": "Full Body B — corps entier",
+    "dur": "85–105 min",
+    "ex": [
+      [
+        "Hack squat ou presse",
+        3,
+        "8–12",
+        180
+      ],
+      [
+        "Développé incliné haltères",
+        4,
+        "8–12",
+        150
+      ],
+      [
+        "Tirage vertical prise neutre",
+        3,
+        "8–12",
+        150
+      ],
+      [
+        "Leg curl assis",
+        3,
+        "10–15",
+        90
+      ],
+      [
+        "Rowing T-bar avec appui",
+        3,
+        "8–12",
+        150
+      ],
+      [
+        "Développé militaire haltères",
+        2,
+        "8–12",
+        150
+      ],
+      [
+        "Élévations latérales",
+        2,
+        "12–20",
+        90
+      ],
+      [
+        "Oiseau à la machine",
+        2,
+        "12–20",
+        90
+      ],
+      [
+        "Curl Bayesian à la poulie",
+        2,
+        "10–15",
+        90
+      ],
+      [
+        "Mollets assis",
+        3,
+        "12–20",
+        90
+      ],
+      [
+        "Relevés de genoux suspendu",
+        2,
+        "10–15",
+        75
+      ]
+    ]
+  }
+];
+const FULLBODY_COMPLEMENTARY = [
+  {
+    "day": "Full Body A",
+    "ex": [
+      [
+        "Isométrie cervicale douce (4 directions)",
+        "2 × 10–15 s par direction",
+        "Résistance manuelle légère, sans pont cervical ni douleur."
+      ],
+      [
+        "Tibialis raises",
+        "2 × 15–25",
+        "Relève les orteils en gardant les talons au sol."
+      ],
+      [
+        "Machine à adducteurs",
+        "2 × 12–20",
+        "Amplitude confortable."
+      ],
+      [
+        "Rotation externe des épaules",
+        "2 × 15–20",
+        "Coude stable, résistance légère."
+      ],
+      [
+        "Extension des poignets",
+        "2 × 15–20",
+        "Avant-bras en appui."
+      ],
+      [
+        "Pompes scapulaires",
+        "2 × 12–20",
+        "Bras tendus, mobilise les omoplates."
+      ],
+      [
+        "Pallof press",
+        "2 × 12 par côté",
+        "Résiste à la rotation."
+      ],
+      [
+        "Extension des doigts avec élastique",
+        "2 × 20",
+        "Ouverture contrôlée."
+      ]
+    ]
+  },
+  {
+    "day": "Full Body B",
+    "ex": [
+      [
+        "Isométrie cervicale douce (4 directions)",
+        "2 × 10–15 s par direction",
+        "Résistance manuelle légère, sans pont cervical ni douleur."
+      ],
+      [
+        "Éversion de cheville avec élastique",
+        "2 × 15 par côté",
+        "Déplace le pied vers l’extérieur."
+      ],
+      [
+        "Machine à abducteurs",
+        "2 × 15–20",
+        "Contrôle le mouvement."
+      ],
+      [
+        "Élévations en Y",
+        "2 × 12–20",
+        "Charge légère, épaules stables."
+      ],
+      [
+        "Flexion des poignets",
+        "2 × 15–20",
+        "Avant-bras en appui."
+      ],
+      [
+        "Farmer walk",
+        "2 × 30–45 s",
+        "Posture droite, charge maîtrisée."
+      ],
+      [
+        "Gainage latéral",
+        "2 × 30–45 s par côté",
+        "Bassin stable."
+      ],
+      [
+        "Pronation et supination de l’avant-bras",
+        "2 × 15 par mouvement",
+        "Charge légère, coude stable."
+      ]
+    ]
+  }
+];

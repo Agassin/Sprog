@@ -10,7 +10,9 @@ La version Android contient l’application et fonctionne dès le premier lancem
 
 ## Fonctionnalités
 
-- Cinq modèles de séance modifiables : noms, exercices, ordre, séries, répétitions, repos et durée indicative.
+- Programme permanent Full Body : lundi et jeudi, 21 exercices, 57 séries cibles et travail complémentaire par séance. Active-le depuis Programme ; les anciennes séances et mesures sont conservées.
+
+- Deux, cinq ou six modèles de séance modifiables : noms, exercices, ordre, séries, répétitions, repos et durée indicative.
 - Planning configurable sur sept jours, avec jours de repos.
 - Reprise de séance, correction de série, retour à l’exercice précédent, abandon confirmé.
 - Minuteur basé sur l’heure réelle et conservé après fermeture/veille. L’alarme en arrière-plan n’est pas garantie.

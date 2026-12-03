@@ -28,6 +28,7 @@ const clock = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 
 const kgTxt = k => k > 0 ? `${fmt(k)} kg × ` : '';
 
 function cycleLabel() {
+  if (S.fullbody) return 'Full Body permanent · semaine '+week()+' · sans date de fin';
   if (S.lifetime) return 'Programme permanent · semaine '+week()+' · sans date de fin';
   if (!S.toji) return `Cycle ${cy()} · semaine ${wc()} sur 12`;
   if (new Date() < TOJI_START) return 'Objectif Toji · début lundi 30 novembre 2026';
@@ -46,13 +47,13 @@ function home() {
   const cardio = S.lifetime ? false : S.toji ? [2,4].includes(V.day) : V.day === 3;
   const strip = DAYS.map((l, i) => {
     const t = MAP[i], d = new Date(m); d.setDate(d.getDate() + i);
-    const ok = t && S.done.some(x => x.n === t && new Date(x.d).toDateString() === d.toDateString());
+    const ok = t && S.done.some(x => x.n === t && x.name === PROGRAM[t-1].name && new Date(x.d).toDateString() === d.toDateString());
     return `<button class="day${ok ? ' ok' : ''}${i === today() ? ' today' : ''}${i === V.day ? ' sel' : ''}" data-a="day" data-v="${i}"><small>${l}</small><b>${d.getDate()}</b></button>`;
   }).join('');
   const card = n
     ? `<section class="card"><div class="lbl">SÉANCE ${n}</div><h2>${esc(P.name)}</h2><p class="mut">${P.ex.length} exercices · ${esc(P.dur)}</p><ul>${P.ex.map(e => `<li><span>${esc(e[0])}</span><span class="mut">${e[1]} × ${esc(e[2])}</span></li>`).join('')}</ul><button class="cta" data-a="start" data-v="${n}">${S.cur && S.cur.n === n ? 'Reprendre la séance' : 'Commencer la séance'}</button></section>`
     : `<section class="card"><h2>${cardio ? 'Repos actif' : 'Repos'}</h2><p class="mut">${cardio ? (S.toji ? 'Vélo ou marche facile, 15–25 min selon ta récupération.' : 'Marche ou cardio facile, 20–35 min.') : 'Récupération, marche facultative.'}</p></section>`;
-  return `${!S.lifetime ? '<section class="card"><h2>Bodybuilding à vie · PPL A/B</h2><p>Six séances par semaine, sans date de fin. Ton historique et tes mesures restent intacts.</p><button class="cta" data-a="lifetime">Activer le programme permanent</button></section>' : ''}${!S.done.length && !S.cur ? '<section class="card"><p>Bienvenue dans Sprog. Choisis un jour, démarre ta séance et valide chaque série. Pense à exporter tes données dans Réglages.</p></section>' : ''}<p class="lbl mut">${cycleLabel()}</p><h1>${n ? 'Séance ' + n + ' · ' + esc(P.name.split(' — ')[0]) : 'Jour de repos'}</h1>${S.lifetime ? '' : `<div class="bar"><i style="width:${S.toji ? (new Date() < TOJI_START ? 0 : Math.min(8,SprogData.week(TOJI_START)) / 8 * 100) : wc() / 12 * 100}%"></i></div>`}<div class="strip">${strip}</div>${card}<p class="mut small">${S.lifetime ? 'Double progression : conserve 1–3 répétitions en réserve. Commence à 2 séries par exercice si tu reprends. Allège le volume selon ta récupération.' : S.toji ? tojiTip() : TIPS.find(t => wc() <= t[0])[1]}</p>`;
+  return `${!S.fullbody ? '<section class="card"><h2>Full Body permanent · 2 jours</h2><p>Lundi et jeudi : corps entier, 21 exercices et 57 séries par semaine. Ton historique et tes mesures restent intacts.</p><button class="cta" data-a="fullbody">Activer le Full Body</button></section>' : ''}${!S.done.length && !S.cur ? '<section class="card"><p>Bienvenue dans Sprog. Choisis un jour, démarre ta séance et valide chaque série. Pense à exporter tes données dans Réglages.</p></section>' : ''}<p class="lbl mut">${cycleLabel()}</p><h1>${n ? 'Séance ' + n + ' · ' + esc(P.name.split(' — ')[0]) : 'Jour de repos'}</h1>${S.lifetime ? '' : `<div class="bar"><i style="width:${S.toji ? (new Date() < TOJI_START ? 0 : Math.min(8,SprogData.week(TOJI_START)) / 8 * 100) : wc() / 12 * 100}%"></i></div>`}<div class="strip">${strip}</div>${card}<p class="mut small">${S.lifetime ? 'Double progression : conserve 1–3 répétitions en réserve. Commence à 2 séries par exercice si tu reprends. Allège le volume selon ta récupération.' : S.toji ? tojiTip() : TIPS.find(t => wc() <= t[0])[1]}</p>`;
 }
 
 function seance() {
@@ -101,12 +102,21 @@ function suivi() {
 }
 
 const act = {
+  fullbody() {
+    if (S.cur || storageBlocked) return notice('Termine la séance ou règle le problème de stockage avant de changer de programme.');
+    if (!confirm('Activer le Full Body sur deux jours et remplacer tes modèles et ton planning ? Historique et mesures conservés.')) return;
+    S.program = SprogData.validateProgram(FULLBODY_PROGRAM);
+    S.schedule = [...FULLBODY_SCHEDULE];
+    S.fullbody = true; S.lifetime = true; S.toji = false;
+    syncRest(); V.day = today(); V.tab = 'home';
+    const saved = save(); render(); notice(saved ? 'Full Body activé.' : 'Programme en mémoire uniquement. Exporte une sauvegarde.');
+  },
   lifetime() {
     if (S.cur || storageBlocked) return notice('Termine la séance ou règle le problème de stockage avant de changer de programme.');
     if (!confirm('Activer le programme permanent et remplacer tes modèles et ton planning ? Historique et mesures conservés.')) return;
     S.program = SprogData.validateProgram(LIFETIME_PROGRAM);
     S.schedule = [...LIFETIME_SCHEDULE];
-    S.lifetime = true; delete S.toji;
+    S.lifetime = true; S.toji = false; S.fullbody = false;
     syncRest(); V.day = today(); V.tab = 'home';
     const saved = save(); render(); notice(saved ? 'Programme permanent activé.' : 'Programme en mémoire uniquement. Exporte une sauvegarde.');
   },
@@ -115,7 +125,7 @@ const act = {
     if (!confirm('Activer le cycle Toji et remplacer tes modèles et ton planning ? Ton historique et tes mesures seront conservés.')) return;
     S.program = SprogData.validateProgram(TOJI_PROGRAM);
     S.schedule = [...TOJI_SCHEDULE];
-    S.toji = true; delete S.lifetime;
+    S.toji = true; S.lifetime = false; S.fullbody = false;
     syncRest();
     V.day = new Date() < TOJI_START ? 0 : today();
     save(); render();
@@ -164,6 +174,10 @@ const act = {
 };
 
 function complement() {
+  if (S.fullbody || !S.lifetime) return `<h1>Travail complémentaire</h1><p class="mut">${S.fullbody?'Accessoires du Full Body.':'Accessoires du nouveau Full Body, à activer dans Programme.'} À réaliser après la séance ou à domicile selon le matériel et la récupération. Deux séries par exercice ; alterne les accessoires d’une semaine à l’autre si nécessaire. Pas besoin d’ajouter des déplacements à la salle.</p>
+  ${FULLBODY_COMPLEMENTARY.map((d,i)=>`<section class="card"><h2>${esc(d.day)}${S.fullbody? ' · '+esc(['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'][MAP.indexOf(i+1)] || 'Jour libre'):''}</h2><ul>${d.ex.map(e=>`<li><div><b>${esc(e[0])}</b><p class="small mut">${esc(e[2])}</p></div><span class="mut">${esc(e[1])}</span></li>`).join('')}</ul></section>`).join('')}
+  <section class="card"><h2>Les autres jours</h2><p>Repos musculaire, marche ou vélo modéré. Commence par 10–15 min selon ta condition, puis augmente progressivement. Mobilité douce 5–10 min : chevilles, hanches, rachis thoracique, épaules et poignets.</p></section>
+  <section class="card"><h2>Règles pour durer</h2><p>Reprise : 2 séries par exercice, RIR 3. Progression : 1–3 répétitions en réserve ; augmente la charge lorsque toutes les séries atteignent le haut de la fourchette avec une bonne technique. Garde des jours de récupération entre les deux séances.</p><p>Repos : 2–3 min sur les mouvements polyarticulaires, 1–2 min en isolation. Allège les séries en cas de fatigue persistante ; ne force pas sur une douleur articulaire, notamment aux genoux.</p></section>`;
   return `<h1>Travail complémentaire</h1><p class="mut">À faire après la séance ou séparément, selon ta récupération. Ces blocs sont facultatifs si la fatigue est élevée.</p>
   ${COMPLEMENTARY.map((d,i)=>`<section class="card"><h2>${esc(d.day)}${i===today()?' · Aujourd’hui':''}</h2>${d.ex.length?'<ul>'+d.ex.map(e=>`<li><div><b>${esc(e[0])}</b><p class="small mut">${esc(e[2])}</p></div><span class="mut">${esc(e[1])}</span></li>`).join('')+'</ul>':'<p>Repos musculaire.</p>'}<p><b>Cardio :</b> ${esc(d.cardio)}</p></section>`).join('')}
   <section class="card"><h2>Mobilité quotidienne · 5–10 min</h2><p>Chevilles, hanches, rachis thoracique, épaules et poignets : mouvements lents et confortables.</p><p>Commence le cardio par 10–15 min si nécessaire et augmente progressivement. Intensité modérée : tu peux encore parler.</p></section>
@@ -336,7 +350,7 @@ Object.assign(act, {
   removeExercise(v) { const ex = programDraft.program[editorSession].ex; if (ex.length > 1 && confirm('Supprimer cet exercice du programme ? Son historique sera conservé.')) { ex.splice(+v,1); editorDirty = true; render(); } },
   moveExercise(v) { const i = +v, ex = programDraft.program[editorSession].ex; if (i > 0) { [ex[i-1],ex[i]]=[ex[i],ex[i-1]]; editorDirty = true; render(); } },
   cancelEditor() { if (leaveEditor()) {V.tab = 'settings';render();} },
-  defaultProgram() { if (confirm('Remplacer le brouillon par le programme et le planning initiaux ?')) {programDraft={program:JSON.parse(JSON.stringify(S.lifetime ? LIFETIME_PROGRAM : DEFAULT_PROGRAM)),schedule:S.lifetime ? [...LIFETIME_SCHEDULE] : [1,2,3,0,4,5,0]};editorDirty=true;render();} },
+  defaultProgram() { if (confirm('Remplacer le brouillon par le programme et le planning initiaux ?')) {programDraft={program:JSON.parse(JSON.stringify(S.fullbody ? FULLBODY_PROGRAM : S.lifetime ? LIFETIME_PROGRAM : DEFAULT_PROGRAM)),schedule:S.fullbody ? [...FULLBODY_SCHEDULE] : S.lifetime ? [...LIFETIME_SCHEDULE] : [1,2,3,0,4,5,0]};editorDirty=true;render();} },
   theme() { S.theme = S.theme === 'dark' ? 'light' : 'dark'; save(); render(); },
   moreHistory() {historyLimit += 20; render();},
   deleteSession(d) {

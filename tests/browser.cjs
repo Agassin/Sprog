@@ -71,6 +71,8 @@ async function main() {
       await check("!!document.querySelector('#app h1')", 'Missing screen ' + tab);
       await check('document.documentElement.scrollWidth <= innerWidth', 'Horizontal overflow at 320px: ' + tab);
     }
+    await evaluate('window.confirm = () => true; act.fullbody()');
+    await check('S.fullbody && S.program.length === 2 && S.schedule.join() === "1,0,0,2,0,0,0"', 'Full Body activation');
     await evaluate("act.start('1')");
     for (const [field,value] of [['kg','40,5'],['reps','6']]) {
       const selector = JSON.stringify('[data-k="0"][data-f="' + field + '"]');
