@@ -53,7 +53,7 @@ function home() {
   const card = n
     ? `<section class="card"><div class="lbl">SÉANCE ${n}</div><h2>${esc(P.name)}</h2><p class="mut">${P.ex.length} exercices · ${esc(P.dur)}</p><ul>${P.ex.map(e => `<li><span>${esc(e[0])}</span><span class="mut">${e[1]} × ${esc(e[2])}</span></li>`).join('')}</ul><button class="cta" data-a="start" data-v="${n}">${S.cur && S.cur.n === n ? 'Reprendre la séance' : 'Commencer la séance'}</button></section>`
     : `<section class="card"><h2>${cardio ? 'Repos actif' : 'Repos'}</h2><p class="mut">${cardio ? (S.toji ? 'Vélo ou marche facile, 15–25 min selon ta récupération.' : 'Marche ou cardio facile, 20–35 min.') : 'Récupération, marche facultative.'}</p></section>`;
-  return `${!S.fullbody ? '<section class="card"><h2>Full Body permanent · 2 jours</h2><p>Lundi et jeudi : corps entier, 21 exercices et 57 séries par semaine. Ton historique et tes mesures restent intacts.</p><button class="cta" data-a="fullbody">Activer le Full Body</button></section>' : ''}${!S.done.length && !S.cur ? '<section class="card"><p>Bienvenue dans Sprog. Choisis un jour, démarre ta séance et valide chaque série. Pense à exporter tes données dans Réglages.</p></section>' : ''}<p class="lbl mut">${cycleLabel()}</p><h1>${n ? 'Séance ' + n + ' · ' + esc(P.name.split(' — ')[0]) : 'Jour de repos'}</h1>${S.lifetime ? '' : `<div class="bar"><i style="width:${S.toji ? (new Date() < TOJI_START ? 0 : Math.min(8,SprogData.week(TOJI_START)) / 8 * 100) : wc() / 12 * 100}%"></i></div>`}<div class="strip">${strip}</div>${card}<p class="mut small">${S.lifetime ? 'Double progression : conserve 1–3 répétitions en réserve. Commence à 2 séries par exercice si tu reprends. Allège le volume selon ta récupération.' : S.toji ? tojiTip() : TIPS.find(t => wc() <= t[0])[1]}</p>`;
+  return `${V.day === 0 && P?.name !== 'Winter Soldier — Force absolue' ? '<section class="card"><h2>Winter Soldier · lundi</h2><p>Force absolue : 8 exercices, 24 séries. Les autres jours et ton historique restent intacts.</p><button class="cta" data-a="winterMonday">Appliquer le lundi Winter Soldier</button></section>' : ''}${!S.fullbody ? '<section class="card"><h2>Full Body permanent · 2 jours</h2><p>Lundi et jeudi : corps entier, 21 exercices et 57 séries par semaine. Ton historique et tes mesures restent intacts.</p><button class="cta" data-a="fullbody">Activer le Full Body</button></section>' : ''}${!S.done.length && !S.cur ? '<section class="card"><p>Bienvenue dans Sprog. Choisis un jour, démarre ta séance et valide chaque série. Pense à exporter tes données dans Réglages.</p></section>' : ''}<p class="lbl mut">${cycleLabel()}</p><h1>${n ? 'Séance ' + n + ' · ' + esc(P.name.split(' — ')[0]) : 'Jour de repos'}</h1>${S.lifetime ? '' : `<div class="bar"><i style="width:${S.toji ? (new Date() < TOJI_START ? 0 : Math.min(8,SprogData.week(TOJI_START)) / 8 * 100) : wc() / 12 * 100}%"></i></div>`}<div class="strip">${strip}</div>${card}<p class="mut small">${S.lifetime ? 'Double progression : conserve 1–3 répétitions en réserve. Commence à 2 séries par exercice si tu reprends. Allège le volume selon ta récupération.' : S.toji ? tojiTip() : TIPS.find(t => wc() <= t[0])[1]}</p>`;
 }
 
 function seance() {
@@ -72,8 +72,8 @@ function seance() {
 <p class="lbl">EXERCICE ${c.i + 1} SUR ${P.ex.length}</p><h1>${esc(name)}</h1>
 <p class="mut">${ns} × ${esc(reps)} · repos ${rs >= 120 ? rs / 60 + ' min' : rs + ' s'} · ${S.toji && SprogData.week(TOJI_START) === 1 ? 'garde 3 reps en réserve' : 'garde 1–2 reps en réserve'}</p>
 <section class="card rest"><div class="lbl mut">REPOS</div><div id="rest" class="big">${clock(S.cur.restUntil ? rest : rs)}</div><div class="bar"><i id="restbar" style="width:${rest ? rest / restMax * 100 : 0}%"></i></div></section>
-<div class="sets"><div class="set hd"><span>SÉRIE</span><span>${name.startsWith('Tractions') ? 'ASSISTANCE (KG)' : 'CHARGE (KG)'}</span><span>${name.includes('(secondes') ? (name.includes('par côté') ? 'SEC / CÔTÉ' : 'SEC') : name.includes('(minutes)') ? 'MIN' : 'REPS'}</span><i></i></div>${rows}</div>
-<p class="mut small">${name.startsWith('Tractions') ? 'Note les kilos d’assistance (0 sans assistance). À 3 × 10 propres, réduis l’assistance du plus petit cran.' : hint}</p>
+<div class="sets"><div class="set hd"><span>SÉRIE</span><span>${name === 'Tractions pronation' && P.name === 'Winter Soldier — Force absolue' ? 'LEST (KG)' : name.startsWith('Tractions') ? 'ASSISTANCE (KG)' : 'CHARGE (KG)'}</span><span>${name.includes('(secondes') ? (name.includes('par côté') ? 'SEC / CÔTÉ' : 'SEC') : name.includes('(minutes)') ? 'MIN' : name.includes('(mètres)') ? 'MÈTRES' : 'REPS'}</span><i></i></div>${rows}</div>
+<p class="mut small">${name === 'Tractions pronation' && P.name === 'Winter Soldier — Force absolue' ? 'Note le lest (0 au poids du corps). Si tu utilises une assistance, note 0 et réduis progressivement cette assistance.' : name.startsWith('Tractions') ? 'Note les kilos d’assistance (0 sans assistance). À 3 × 10 propres, réduis l’assistance du plus petit cran.' : name.includes('(mètres)') ? 'Note la charge par main et la distance parcourue en mètres. Garde une posture stable.' : hint}</p>
 <button class="cta" data-a="${cur < 0 ? 'next' : 'valid'}">${cur < 0 ? (lastEx ? 'Terminer la séance' : 'Exercice suivant') : 'Valider la série ' + (cur + 1)}</button>
 <div class="top"><button class="ghost" data-a="previous" ${c.i === 0 ? 'disabled' : ''}>Exercice précédent</button><button class="ghost" data-a="undo" ${sets.some(s => s.ok) ? '' : 'disabled'}>Corriger la dernière série</button></div>
 <button class="ghost" data-a="skipRest">Arrêter le repos</button>
@@ -102,6 +102,17 @@ function suivi() {
 }
 
 const act = {
+  winterMonday() {
+    if (S.cur || storageBlocked) return notice('Termine la séance ou règle le problème de stockage avant de modifier le lundi.');
+    const n = S.schedule[0];
+    if (!n || S.schedule.slice(1).includes(n)) return notice('Dans Programme, attribue au lundi un modèle de séance distinct avant de le remplacer.');
+    if (!confirm('Remplacer uniquement le modèle du lundi par Winter Soldier ? Historique, mesures et autres jours conservés.')) return;
+    const program = JSON.parse(JSON.stringify(PROGRAM));
+    program[n-1] = {"n":1,"name":"Winter Soldier — Force absolue","dur":"75–90 min","ex":[["Développé couché barre",3,"4–6",180],["Tractions pronation",3,"4–6",180],["Squat ou presse à cuisses",3,"5–8",180],["Soulevé de terre roumain",3,"6–8",180],["Développé militaire",3,"5–8",180],["Rowing barre",3,"6–8",180],["Farmer walk (mètres)",3,"30",120],["Crunch à la poulie haute",3,"10–15",90]]};
+    S.program = SprogData.validateProgram(program);
+    syncRest(); V.day = 0; V.tab = 'home';
+    const saved = save(); render(); notice(saved ? 'Lundi Winter Soldier enregistré.' : 'Programme en mémoire uniquement. Exporte une sauvegarde.');
+  },
   fullbody() {
     if (S.cur || storageBlocked) return notice('Termine la séance ou règle le problème de stockage avant de changer de programme.');
     if (!confirm('Activer le Full Body sur deux jours et remplacer tes modèles et ton planning ? Historique et mesures conservés.')) return;
