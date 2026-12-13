@@ -23,7 +23,7 @@
   }
   const safeName = value => typeof value === 'string' && value.trim().length > 0 && value.length <= 120 && !Object.prototype.hasOwnProperty.call(Object.prototype, value.trim()) && value.trim() !== 'prototype';
   function validateProgram(program) {
-    if (!Array.isArray(program) || ![2, 5, 6].includes(program.length)) throw new Error('Le programme doit contenir deux, cinq ou six modèles de séance.');
+    if (!Array.isArray(program) || !number(program.length,2,7,true)) throw new Error('Le programme doit contenir de deux à sept modèles de séance.');
     return program.map((p, i) => {
       if (!object(p) || !safeName(p.name) || typeof p.dur !== 'string' || p.dur.length > 40 || !Array.isArray(p.ex) || !p.ex.length || p.ex.length > 30) throw new Error('Séance invalide : nom, durée et 1 à 30 exercices requis.');
       const names = new Set();
@@ -61,7 +61,7 @@
       });
     }
     out.done = input.done.map(d => {
-      if (!object(d) || !date(d.d) || !w(d.w) || !number(d.n, 1, 6, true)) fail();
+      if (!object(d) || !date(d.d) || !w(d.w) || !number(d.n, 1, 7, true)) fail();
       if (d.name !== undefined && !safeName(d.name)) fail();
       return {d:d.d, w:d.w, n:d.n, name:d.name || program[d.n-1]?.name || 'Séance '+d.n};
     });
