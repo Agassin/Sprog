@@ -12,11 +12,12 @@ La version Android contient l’application et fonctionne dès le premier lancem
 
 - Programme permanent Full Body : lundi et jeudi, 21 exercices, 57 séries cibles et travail complémentaire par séance. Active-le depuis Programme ; les anciennes séances et mesures sont conservées.
 
-- Deux, cinq ou six modèles de séance modifiables : noms, exercices, ordre, séries, répétitions, repos et durée indicative.
+- Programme Winter Soldier : cinq séances validées du lundi au vendredi, samedi et dimanche en repos complet. Active-le en une seule fois depuis l’accueil ; historique et mesures conservés.
+- De deux à sept modèles de séance modifiables : noms, exercices, ordre, séries, répétitions, repos et durée indicative.
 - Planning configurable sur sept jours, avec jours de repos.
 - Reprise de séance, correction de série, retour à l’exercice précédent, abandon confirmé.
 - Minuteur basé sur l’heure réelle et conservé après fermeture/veille. L’alarme en arrière-plan n’est pas garantie.
-- Progression des charges (100 dernières observations), records et historique paginé par 20 séances.
+- Progression des charges, durées, distances et répétitions (100 dernières observations), records et historique paginé par 20 séances.
 - Suppression d’une séance de l’historique et de ses séries.
 - Suivi du poids, du tour de taille et de l’énergie.
 - Thèmes clair/sombre, navigation clavier, annonces et dispositions mobiles.
