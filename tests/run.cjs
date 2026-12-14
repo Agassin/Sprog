@@ -14,5 +14,6 @@ const {count, app} = require('./suite.cjs')(D, fs.readFileSync(path.join(root, '
   await a.importFile({size:6*1024*1024,text:async () => '{}'});
   if (a.S.body[0]?.kg !== 92) throw Error('Oversized import mutated state');
   const workerChecks = await require('./sw.cjs')(fs.readFileSync(path.join(root, 'sw.js'), 'utf8'));
-  console.log(`${count + 3 + workerChecks} checks passed.`);
+  const recoveryChecks = await require('./recovery.cjs')(fs.readFileSync(path.join(root, 'recovery.js'), 'utf8'));
+  console.log(`${count + 3 + workerChecks + recoveryChecks} checks passed.`);
 })().catch(error => { console.error(error); process.exitCode = 1; });
