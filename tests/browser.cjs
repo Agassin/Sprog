@@ -73,6 +73,12 @@ async function main() {
     }
     await evaluate('window.confirm = () => true; act.fullbody()');
     await check('S.fullbody && S.program.length === 2 && S.schedule.join() === "1,0,0,2,0,0,0"', 'Full Body activation');
+    await evaluate('act.winterAll()');
+    await check('S.winter && S.schedule.join() === "1,2,3,4,5,0,0"', 'Winter full activation');
+    await evaluate("act.day('5')");
+    await check("document.querySelector('#app').textContent.includes('Repos complet') && !document.querySelector('[data-a=start]')", 'Saturday rest');
+    await evaluate("act.day('6')");
+    await check("document.querySelector('#app').textContent.includes('Repos complet')", 'Sunday rest');
     await evaluate("act.start('1')");
     for (const [field,value] of [['kg','40,5'],['reps','6']]) {
       const selector = JSON.stringify('[data-k="0"][data-f="' + field + '"]');
