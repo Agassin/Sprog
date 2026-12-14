@@ -66,6 +66,7 @@ async function main() {
     await send('Page.navigate',{url:'http://127.0.0.1:' + port + '/Sprog/'});
     await until("document.querySelector('#app h1') && typeof S !== 'undefined'");
     await until('!!navigator.serviceWorker.controller');
+    await check("!document.querySelector('#app a[href=\"recovery.html\"]')", 'Startup fallback replaced by app');
     for (const tab of ['home','seance','prog','suivi','complement','settings']) {
       await evaluate('document.querySelector(' + JSON.stringify('[data-t="' + tab + '"]') + ').click()');
       await check("!!document.querySelector('#app h1')", 'Missing screen ' + tab);
@@ -98,6 +99,13 @@ async function main() {
     await check("!document.querySelector('#app img') && document.querySelector('#app h1').textContent.includes('<img')", 'Custom names escaped in real DOM');
     await evaluate("S.cur.sets[0][0] = {kg:40.5,reps:6,ok:true};save();act.quit();act.theme()");
     await check("document.body.getAttribute('data-theme') === 'light'", 'Light theme applied');
+    // The recovery route deliberately bypasses the old worker cache.
+    await send('Page.navigate',{url:'http://127.0.0.1:' + port + '/Sprog/recovery.html'});
+    await until("document.querySelector('#repair') && !document.querySelector('#repair').disabled");
+    await check("document.querySelector('h1').textContent.includes('Récupération') && !!localStorage.getItem('sprog-v1')", 'Recovery page loads without touching saved data');
+    await send('Page.navigate',{url:'http://127.0.0.1:' + port + '/Sprog/'});
+    await until("typeof S !== 'undefined' && !!document.querySelector('#app h1')");
+    await check('S.cur.sets[0][0].kg === 40.5', 'Saved session intact after recovery page visit');
     await send('Network.setCacheDisabled',{cacheDisabled:true});
     // Stop the origin server: a reload must now be served by the actual worker.
     await new Promise(resolve => {server.close(resolve); server.closeAllConnections();});
