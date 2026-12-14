@@ -1,9 +1,9 @@
 /* Bump the cache version whenever an application asset changes. */
-const CACHE = 'sprog-v14';
+const CACHE = 'sprog-v15';
 const FILES = ['./', 'index.html', 'style.css', 'program.js', 'data.js', 'app.js', 'privacy.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-180.png'];
 const URLS = FILES.map(path => new URL(path, self.registration.scope).href);
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(URLS)));
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(URLS.map(url => new Request(url, {cache:'reload'})))));
 });
 self.addEventListener('message', event => {
   if (event.data?.type === 'SKIP_WAITING') self.skipWaiting();
