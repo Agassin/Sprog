@@ -63,6 +63,28 @@ async function main() {
     const check = async (expression,label) => {if(!await evaluate(expression))throw Error(label);checks++;};
     await send('Runtime.enable'); await send('Page.enable'); await send('Network.enable');
     await send('Emulation.setDeviceMetricsOverride',{width:320,height:740,deviceScaleFactor:1,mobile:true});
+    // Production check in a clean browser profile, independent of the local test server.
+    if (process.env.SPROG_LIVE_URL) {
+      const live = process.env.SPROG_LIVE_URL;
+      await send('Page.navigate',{url:live});
+      try {
+        await until("document.readyState === 'complete' && typeof S !== 'undefined' && !!document.querySelector('#app [data-a]')");
+      } catch (error) {
+        const diagnostic = await evaluate(`JSON.stringify({url:location.href,title:document.title,body:document.body?.innerText?.slice(0,1000),scripts:[...document.scripts].map(s=>s.src)})`).catch(()=>null);
+        console.error('Published page diagnostic: ' + diagnostic);
+        console.error('Uncaught errors: ' + errors.join(', '));
+        throw error;
+      }
+      const scripts = await evaluate(`Promise.all([...document.scripts].filter(s=>s.src).map(async s=>{const r=await fetch(s.src,{cache:'no-store'});return {url:s.src,status:r.status,mime:r.headers.get('content-type')};}))`);
+      console.log('Published JavaScript resources:',JSON.stringify(scripts));
+      if (scripts.length < 3 || scripts.some(s=>s.status!==200 || !/javascript|ecmascript/.test(s.mime||''))) throw Error('Published scripts unavailable or incorrect MIME type');
+      await check("document.querySelector('#app h1') && !document.querySelector('#app a[href=\"recovery.html\"]')", 'Published app rendered');
+      await evaluate("document.querySelector('[data-t=settings]').click()");
+      await check("document.querySelector('#app h1').textContent === 'Réglages'", 'Published navigation works');
+      if(errors.length) throw Error('Published browser exceptions: '+errors.join(', '));
+      console.log('Live site: JavaScript loaded and navigation works.');
+      return;
+    }
     await send('Page.navigate',{url:'http://127.0.0.1:' + port + '/Sprog/'});
     await until("document.querySelector('#app h1') && typeof S !== 'undefined'");
     await until('!!navigator.serviceWorker.controller');
