@@ -4,7 +4,7 @@ Application personnelle de musculation : programme modifiable, planning hebdomad
 
 ## Utiliser
 
-Ouvrir **https://agassin.github.io/Sprog/**. Sur Android, choisir « Installer l’application » dans le navigateur ; sur iPhone, utiliser Safari → Partager → Sur l’écran d’accueil. Le premier chargement web doit se faire en ligne.
+Ouvrir **https://agassin.github.io/Sprog/**. Sur Android, choisir « Installer l’application » dans le navigateur ; sur iPhone, utiliser Safari → Partager → Sur l’écran d’accueil. Le premier chargement web doit se faire en ligne. Si l’écran reste bloqué, ouvrir https://agassin.github.io/Sprog/recovery.html dans le navigateur habituel. La réparation supprime uniquement le cache Sprog et désactive son service worker ; les données locales restent intactes.
 
 La version Android contient l’application et fonctionne dès le premier lancement sans réseau. Les fichiers APK de test sont disponibles dans les artefacts des exécutions réussies de [la CI](https://github.com/Agassin/Sprog/actions). Ils ne constituent pas une publication Play Store. Voir [ANDROID.md](docs/ANDROID.md).
 
