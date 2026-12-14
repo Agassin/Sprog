@@ -35,7 +35,7 @@
       })};
     });
   }
-  const fresh = () => ({schema: SCHEMA, start: monday().toISOString(), logs: {}, done: [], body: [], cur: null, program:null, schedule:[1,2,3,0,4,5,0], theme:'dark', toji:false, lifetime:false, fullbody:false});
+  const fresh = () => ({schema: SCHEMA, start: monday().toISOString(), logs: {}, done: [], body: [], cur: null, program:null, schedule:[1,2,3,0,4,5,0], theme:'dark', toji:false, lifetime:false, fullbody:false, winter:false});
   function validate(input, program) {
     const fail = () => { throw new Error('Sauvegarde incompatible ou données invalides.'); };
     if (!object(input) || (input.schema !== undefined && ![2, SCHEMA].includes(input.schema))) fail();
@@ -47,6 +47,7 @@
     if (input.toji === true) out.toji = true;
     if (input.lifetime === true) out.lifetime = true;
     if (input.fullbody === true) { out.fullbody = true; out.lifetime = true; out.toji = false; }
+    if (input.winter === true) { out.winter = true; out.fullbody = false; out.lifetime = true; out.toji = false; }
     if (input.program != null) { out.program = validateProgram(input.program); program = out.program; }
     if (input.schedule !== undefined) {
       if (!Array.isArray(input.schedule) || input.schedule.length !== 7 || !input.schedule.every(n => number(n,0,program.length,true))) fail();
